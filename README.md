@@ -2,7 +2,7 @@
 
 An independent, AI-assisted implementation of the [Position Xero experience](https://www.positionxero.com/experience) for local review. Page code, shaders, geometry and vector artwork were written for this project. No source bundle, models, stylesheets or textures from the reference page are included. The reference is part of a hiring exercise. Review the authorship requirement before sharing any submission.
 
-[Desktop preview](docs/desktop.jpg) · [Phone preview](docs/phone.jpg)
+[Launch and scroll recording](docs/motion.mp4) · [Desktop preview](docs/desktop.jpg) · [Phone preview](docs/phone.jpg)
 
 ## Run locally
 
@@ -27,10 +27,11 @@ Allow the first load to finish before testing offline mode. In development only 
 ## How the page works
 
 - [Position Xero’s project description](https://www.positionxero.com/work) identifies Vite, GSAP and Three.js. React 19 and TypeScript handle the UI and input state. Vite serves the app and emits a static build.
+- On a fresh load at the top, an SVG trace and scrambled caption give way to a circular lens and a 3D camera pullback. The sequence takes about three seconds and can wait at the drawing if the renderer needs more time. Scroll, press Escape or Tab to skip it. To replay it, return to the top and reload.
 - The native scrollbar drives a sticky stage. Each animation stop is in viewport units. GSAP smooths updates between scroll events and synchronises the DOM and WebGL renderer. There is no wheel or touch interception.
 - The glass X is a beveled extrusion. A first pass renders the room and signage to a texture. A second pass samples this texture through the moving faces with per-channel distortion, highlights and grain. The viewport and device pixel ratio determine the render resolution, capped at two million pixels.
 - Desktop chapter buttons jump to the six stops. The gallery advances with the scrollbar. Click a calculator value to type an amount, press Enter to apply or Escape to cancel. The period selector changes the reporting interval. Each amount follows the same limits and increment as its slider.
-- Reduced motion disables continuous effects and scroll easing. A CSS scene keeps the chapters accessible if WebGL 2 is unavailable. Press Tab at the top to reach the skip link.
+- Reduced motion skips the intro, continuous effects and scroll easing. Without WebGL 2, the drawing still opens onto a CSS scene with the same chapter controls and a simpler zoom. Press Tab at the top to reach the skip link.
 
 ## Project map
 
@@ -39,7 +40,9 @@ Allow the first load to finish before testing offline mode. In development only 
 | `src/app` | Page composition, global typography, theme and accessibility defaults |
 | `src/features/experience` | Hero, chapter navigation, project gallery, calculator and services |
 | `src/features/experience/timeline.ts` | Chapter stops, visibility curves, gallery interpolation and settling |
-| `src/features/experience/motion.ts` | DOM transitions, renderer lifecycle and input listeners |
+| `src/features/experience/launchTimeline.ts` | Opening trace, lens strength, camera zoom and copy reveal |
+| `src/features/experience/transitions.ts` | Gallery orbit, chapter crossfades, diagonal wipe and service screens |
+| `src/features/experience/motion.ts` | Shared animation clock, renderer lifecycle and input listeners |
 | `src/features/experience/scene` | Geometry, GLSL shaders, Three.js resources and fallback |
 | `src/features/company` | Company sections, card collections, article links and closing animation |
 | `src/shared/ui` | Action links, labelled input and select, range editor, loader and offline notice |

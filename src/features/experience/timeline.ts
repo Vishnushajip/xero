@@ -11,8 +11,8 @@ export const chapters = [
   { label: 'Services', at: 21.4, from: 18.9 },
 ]
 export const duration = 27.7
-const galleryStart = chapters[1].at
-const galleryStep = 0.9
+export const galleryStart = chapters[1].at
+export const galleryStep = 0.9
 export const clamp = (x: number) => Math.max(0, Math.min(1, x))
 export function smooth(p: number, start: number, end: number) {
   const t = clamp((p - start) / (end - start))
@@ -22,6 +22,21 @@ export function galleryIndex(p: number) {
   const step = (p - galleryStart) / galleryStep
   const whole = Math.floor(step)
   return Math.min(projects.length - 1, Math.max(0, whole + smooth(step - whole, 0.22, 0.78)))
+}
+
+// The first flick turns the extrusion edge-on. It continues through the
+// copy, then slows down behind the portfolio and faces front at the wipe.
+export function crystalTurn(p: number) {
+  const entry = 1.45 * smooth(p, 0.095, 0.36)
+  const demand = 1.85 * smooth(p, 0.27, 0.8)
+  const story = 3.02 * smooth(p, 0.67, 1.83)
+  const gallery = 3.08 * smooth(p, 1.74, 3.23)
+  const orbit = 9.45 * clamp((p - 3.23) / 7.4)
+  return entry + demand + story + gallery + orbit
+}
+
+export function serviceMarquee(p: number) {
+  return smooth(p, 18.28, 19.25) * (1 - smooth(p, 19.81, 20.6))
 }
 
 // Only settle a panel if the user stops mid-transition. The plateaus stay
@@ -34,7 +49,7 @@ export function settlePoint(p: number, forward: boolean) {
       return galleryStart + (forward ? Math.ceil(slot) : Math.floor(slot)) * galleryStep
   }
   const transitions = [
-    [0.1, 0.3],
+    [0.1, 0.31],
     [3.22, 3.64],
     [11.12, 11.68],
     [13.45, 14.04],
@@ -49,14 +64,13 @@ export function settlePoint(p: number, forward: boolean) {
 }
 
 export const windows = {
-  intro: [-1, 0, 0.088, 0.198],
-  demand: [0.145, 0.3, 1.04, 1.28],
-  story: [1.38, 1.93, 2.6, 3.25],
-  gallery: [3.1, 3.62, 9.39, 9.98],
-  position: [11.23, 11.68, 13.45, 13.9],
+  intro: [-1, 0, 0.1, 0.235],
+  demand: [0.155, 0.32, 1.04, 1.28],
+  story: [1.32, 1.75, 2.6, 3.18],
+  gallery: [3.01, 3.38, 9.39, 9.98],
+  position: [10.76, 11.64, 13.45, 13.9],
   calculator: [13.55, 14.04, 15.98, 16.39],
   method: [16.09, 16.57, 17.49, 18.25],
-  serviceTitle: [18.78, 19.28, 19.75, 20.56],
   web: [19.81, 20.63, 21.82, 22.28],
   seo: [21.97, 22.46, 24.44, 25.31],
   cognexa: [25.14, 25.93, 26.73, 27.47],

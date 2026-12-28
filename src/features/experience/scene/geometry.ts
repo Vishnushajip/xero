@@ -40,7 +40,7 @@ export function crystalGeometry() {
 export function signage() {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
-  canvas.height = 900
+  canvas.height = 1350
   const ctx = canvas.getContext('2d')!
   ctx.scale(2, 2)
   ctx.fillStyle = 'white'
@@ -60,6 +60,11 @@ export function signage() {
   ctx.lineWidth = 3
   ctx.strokeStyle = 'white'
   ctx.strokeText('WORKS', 512, 405, 950)
+  // The third row is projected onto the curved wall as the services open.
+  ctx.font = '1000 218px Arial Black, Arial'
+  ctx.lineWidth = 6
+  ctx.fillText('SERVICES', 512, 640, 1000)
+  ctx.strokeText('SERVICES', 512, 640, 1000)
   const map = new CanvasTexture(canvas)
   return map
 }

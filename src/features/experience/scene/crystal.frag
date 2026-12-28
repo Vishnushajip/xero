@@ -2,6 +2,7 @@ uniform vec2 resolution;
 uniform sampler2D room;
 uniform float time;
 uniform float title;
+uniform float zoom;
 uniform float works;
 uniform vec3 tone;
 varying vec3 face;
@@ -44,9 +45,10 @@ void main(){
   float shine=pow(.5+.5*cos(dot(point,vec3(4.2,-4.8,.3))+time*.74+n.x*7.),5.);
   float spectral=sin(point.x*17.+point.y*6.+time*.6+11.*n.x);
   vec3 hue=.5+.5*cos(6.283*(vec3(0.,.33,.67)+spectral*.49));
-  glass+=shine*(hue*.13*normalScale+vec3(.02,.03,.04));
+  glass+=shine*(hue*.27*normalScale+vec3(.02,.03,.04));
   glass=mix(glass,glass*.18+tone*.14*(1.+shine),works*.62);
   glass+=edge*vec3(.036,.052,.078);
+  glass*=mix(1.,.33,smoothstep(1.08,2.15,zoom));
   if(abs(face.z)<.99 && bevel>.7){
     glass+=pow(.5+.5*sin(dot(p,vec2(4.,3.))+time*.42+face.x*2.),4.)*(hue*.32+.26);
   }

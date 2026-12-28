@@ -1,10 +1,15 @@
-/* global self, caches, URL, fetch */
+/* global self, caches, URL, fetch, Response */
 const prefix = 'xero-experience-'
 const current = prefix + '__VERSION__'
 const assets = [/* precache */].flat()
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(current).then((cache) => cache.addAll(assets)))
+  event.waitUntil(
+    caches
+      .open(current)
+      .then((cache) => cache.addAll(assets))
+      .then(() => self.skipWaiting()),
+  )
 })
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -27,6 +32,17 @@ self.addEventListener('fetch', (event) => {
     request.mode === 'navigate' && ['/', '/experience', '/experience/'].includes(url.pathname)
   const key = home ? '/index.html' : url.pathname
   if (!assets.includes(key)) return
+  // A refresh should load the latest intro, even with an older tab open.
+  // Keep the matching, precached shell available when the device is offline.
+  if (home) {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' }).catch(async () => {
+        const cached = await (await caches.open(current)).match(key)
+        return cached ?? Response.error()
+      }),
+    )
+    return
+  }
   event.respondWith(
     caches.open(current).then(async (cache) => (await cache.match(key)) ?? fetch(request)),
   )

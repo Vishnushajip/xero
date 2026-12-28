@@ -204,6 +204,7 @@ html:has(#mobile-menu[open]) {
     radial-gradient(ellipse at center, #10313b, #020305 65%);
 }
 .flat-crystal {
+  opacity: var(--crystal, 1);
   width: min(92vw, 77svh);
   aspect-ratio: 1.15;
   clip-path: polygon(
@@ -237,6 +238,23 @@ html:has(#mobile-menu[open]) {
     ),
     repeating-radial-gradient(ellipse at 40% 75%, #cdf3ff33, #3489ba22 4%, #02040655 6%);
   transform: translateY(3%) rotateY(var(--rotation));
+}
+.fallback::after {
+  content: 'SERVICES SERVICES SERVICES';
+  position: absolute;
+  color: #ffffff45;
+  opacity: var(--marquee, 0);
+  font: 800 21vw/1 var(--display);
+  white-space: nowrap;
+  animation: pan-labels 12s linear infinite;
+}
+@keyframes pan-labels {
+  from {
+    transform: translateX(16.66%);
+  }
+  to {
+    transform: translateX(-16.66%);
+  }
 }
 .fallback img {
   position: absolute;

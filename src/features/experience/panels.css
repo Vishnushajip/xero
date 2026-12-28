@@ -103,6 +103,21 @@
   line-height: 1.02;
   letter-spacing: -0.021em;
 }
+@media (min-width: 901px) and (max-width: 1360px) {
+  .demand-copy {
+    width: 45vw;
+    top: 54%;
+  }
+  .story-copy.scrim {
+    width: 31vw;
+  }
+  .demand-copy ul {
+    column-gap: 1.2vw;
+  }
+  .demand-copy .kicker {
+    font-size: min(0.85vw, 10px);
+  }
+}
 .demand-copy p {
   max-width: 450px;
   color: #d8dee5;
@@ -227,8 +242,26 @@
 .project-detail a:hover {
   color: var(--cyan);
 }
-.project-detail > div {
-  animation: appear 0.35s;
+.panel[data-showing] .project-detail > div,
+.panel[data-showing] .story-copy > *,
+.paper .panel[data-showing] li,
+.panel[data-showing] .service-copy > * {
+  animation: chapter-arrival 0.55s cubic-bezier(0.19, 0.75, 0.32, 1) backwards;
+}
+.panel[data-showing] :is(.story-copy, .service-copy, ol) > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+.panel[data-showing] :is(.story-copy, .service-copy, ol) > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+.panel[data-showing] :is(.story-copy, .service-copy) > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+@keyframes chapter-arrival {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
 }
 .project-goal {
   display: flex;
@@ -267,7 +300,14 @@
   --rust: #b95520;
   color: #1c222a;
   visibility: hidden;
-  background: radial-gradient(ellipse farthest-corner at center, white 58%, #efffff 78%, #c5d7e0);
+  background:
+    linear-gradient(
+      157deg,
+      transparent 22%,
+      rgb(58 224 249 / var(--sweep, 0)) 75%,
+      transparent 96%
+    ),
+    radial-gradient(ellipse farthest-corner at center, white 58%, #efffff 78%, #c5d7e0);
 }
 .paper:before {
   content: '';
@@ -284,9 +324,23 @@
   inset: 0;
   position: absolute;
   pointer-events: none;
-  background: radial-gradient(ellipse 5px 0.65px at center, #1b3a4655 96%, transparent 100%)
-    center/185px 185px;
+  background:
+    radial-gradient(ellipse 5px 0.65px at center, #1b3a4655 96%, transparent 100%) center/185px
+      185px,
+    radial-gradient(ellipse 0.65px 5px at center, #1b3a4655 96%, transparent 100%) center/185px
+      185px;
+  animation: paper-ticks 4s ease-in-out infinite alternate;
   mask-image: linear-gradient(90deg, black, transparent 40% 60%, black);
+}
+@keyframes paper-ticks {
+  from {
+    opacity: 0.25;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 0.9;
+    translate: 0 4px;
+  }
 }
 .paper .panel {
   padding: 15svh var(--gutter) 0;
@@ -295,6 +349,23 @@
   text-transform: uppercase;
   font-size: 5.2vw;
   letter-spacing: -0.04em;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .paper .panel[data-showing] > h2 {
+    width: fit-content;
+    animation: ink 0.7s ease-out backwards;
+  }
+  @keyframes ink {
+    0%,
+    26% {
+      color: transparent;
+      -webkit-text-stroke: 0.7px #1c222a;
+    }
+    100% {
+      color: #1c222a;
+      -webkit-text-stroke: 0 transparent;
+    }
+  }
 }
 .paper .kicker,
 .calculator b,
@@ -428,17 +499,6 @@
   border-bottom: 1px solid currentColor;
   margin-top: 1.8svh;
 }
-.panel--serviceTitle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 800 28vw/1 var(--display);
-  text-transform: uppercase;
-  letter-spacing: -0.07em;
-  color: #fff3;
-  mask-image: repeating-linear-gradient(to right, #000 0 2px, #0005 2px 3px);
-  -webkit-box-reflect: below 2px;
-}
 .showpiece {
   position: absolute;
   left: 5%;
@@ -448,7 +508,8 @@
   gap: 4vw;
   align-items: center;
   justify-content: center;
-  transform: perspective(105vw) rotateY(22deg);
+  transform: perspective(105vw) translateX(calc(var(--travel, 0) * 65vw))
+    rotateY(calc(22deg - var(--travel, 0) * 46deg)) scale(var(--depth, 1));
   background: #000b;
   box-shadow: 0 0 80px #000;
   color: #a8b2b9;
@@ -553,6 +614,12 @@
   border: 1px solid #4bc3d445;
   content: '';
   pointer-events: none;
+  transform: scale(calc(1 + var(--spread, 0) * 0.22));
+}
+.panel--cognexa > div {
+  translate: 0 calc(var(--spread, 0) * 32px);
+  transform-origin: left center;
+  scale: calc(1 - var(--spread, 0) * 0.09);
 }
 .cognexa-title {
   font: 700 9.65vw/1 var(--display);
@@ -856,7 +923,7 @@
     mask-image: linear-gradient(transparent, black 14%);
   }
 }
-@media (max-height: 710px) {
+@media (max-height: 710px) and (max-width: 900px) {
   .calculator {
     zoom: 0.75;
   }

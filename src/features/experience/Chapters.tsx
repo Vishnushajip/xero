@@ -165,9 +165,6 @@ function Showpiece({ search }: { search: boolean }) {
 function Services() {
   return (
     <>
-      <Panel name="serviceTitle">
-        <span aria-hidden="true">Services</span>
-      </Panel>
       {services.map(({ label, title, body, note }, i) => (
         <Panel key={label} name={i === 0 ? 'web' : 'seo'}>
           <Showpiece search={i === 1} />

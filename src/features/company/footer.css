@@ -56,27 +56,78 @@
   text-decoration: underline;
   color: var(--text);
 }
-.closing-offer img {
+.closing-mark {
   position: absolute;
   right: 4%;
   width: 60%;
   height: auto;
   top: 59%;
+  overflow: visible;
+  pointer-events: none;
+}
+.closing-guides {
   opacity: 0;
+  transform-origin: 128px 112px;
 }
-.closing.visible img {
-  animation: build-logo 1.9s cubic-bezier(0.2, 0.67, 0.28, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  .closing:not(.visible) .closing-mark {
+    opacity: 0;
+  }
+  .closing.visible .closing-mark > use:first-of-type {
+    animation: place-x 0.95s 0.68s cubic-bezier(0.68, 0, 0.22, 1) both;
+  }
+  .closing.visible .closing-guides {
+    animation: measure-logo 3s 1.17s both;
+  }
+  .closing.visible .closing-letter {
+    --delay: 0s;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    animation:
+      draw-letter 0.8s calc(2.1s + var(--delay)) ease-out both,
+      fill-letter 0.42s calc(3.02s + var(--delay)) ease both;
+  }
+  .closing.visible .closing-letter:nth-of-type(3) {
+    --delay: 0.18s;
+  }
+  .closing.visible .closing-letter:nth-of-type(4) {
+    --delay: 0.36s;
+  }
 }
-@keyframes build-logo {
+@keyframes place-x {
   from {
-    clip-path: inset(0 75% 0 0);
-    transform: translateX(74%);
-    opacity: 0.1;
+    transform: translateX(75%);
+  }
+}
+@keyframes measure-logo {
+  from {
+    transform: scale(0.22);
+    opacity: 0;
+  }
+  28%,
+  80% {
+    transform: scale(1);
+    opacity: 0.28;
   }
   to {
-    clip-path: inset(0);
-    transform: none;
-    opacity: 1;
+    opacity: 0;
+  }
+}
+@keyframes draw-letter {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fill-letter {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
   }
 }
 .closing small {
@@ -168,7 +219,7 @@ footer .footer-contact {
   .closing-offer h2 {
     font-size: 28px;
   }
-  .closing-offer img {
+  .closing-mark {
     top: auto;
     width: 88%;
     right: 6%;

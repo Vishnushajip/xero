@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Loading } from '../../shared/ui/Status'
+import { OpeningSequence } from './OpeningSequence'
 import { Navigation } from './Navigation'
 import { Chapters } from './Chapters'
 import { Fallback } from './scene/Fallback'
@@ -36,7 +36,7 @@ export function Experience() {
         {fallback && <Fallback />}
         <Navigation go={go} />
         <Chapters active={active} explore={() => go(chapters[0].at)} />
-        {!ready && <Loading fullscreen label="Web development & SEO for service businesses." />}
+        {!ready && <OpeningSequence />}
       </div>
     </div>
   )

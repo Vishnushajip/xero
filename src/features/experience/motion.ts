@@ -1,12 +1,14 @@
 import { gsap } from 'gsap'
+import { mountLaunch } from './launchTimeline'
+import { createTransitions, setVisibility } from './transitions'
 import {
   chapters,
+  crystalTurn,
   duration,
   galleryIndex,
+  serviceMarquee,
   settlePoint,
   smooth,
-  visibility,
-  type Layer,
 } from './timeline'
 import type { SceneFrame } from './scene/createScene'
 
@@ -23,30 +25,30 @@ type Options = {
   onReady: () => void
 }
 
-function setVisibility(el: HTMLElement, amount: number) {
-  const hidden = amount < 0.001
-  if (el.inert !== amount < 0.48) el.inert = amount < 0.48
-  if (hidden && el.style.visibility === 'hidden') return
-  el.style.visibility = hidden ? 'hidden' : 'visible'
-  el.style.opacity = amount.toFixed(3)
-}
-
 export function mountMotion({ stage, onProject, onReady, onFallback }: Options) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = stage.querySelector('canvas')!
-  const layers = Array.from(stage.querySelectorAll<HTMLElement>('[data-layer]'))
-  const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'))
+  const transitions = createTransitions(stage)
   const buttons = stage.querySelectorAll<HTMLButtonElement>('.chapters button')
   const header = stage.querySelector<HTMLElement>('.topbar')!
   const nav = stage.querySelector<HTMLElement>('.chapters')!
-  const paper = stage.querySelector<HTMLElement>('.paper')!
-  const frame: SceneFrame = { progress: 0, time: 0, x: 0, y: 0, reduced: media.matches }
+  const launch = mountLaunch(stage)
+  const frame: SceneFrame = {
+    progress: 0,
+    time: 0,
+    x: 0,
+    y: 0,
+    reduced: media.matches,
+    zoom: 1,
+    lens: 0,
+  }
   let scene: ReturnType<typeof import('./scene/createScene').createScene> | undefined
   let height = stage.clientHeight,
     width = stage.clientWidth
   let last = -1,
     project = -1,
     dead = false,
+    prepared = false,
     ready = false,
     needsFrame = true
   let px = 0,
@@ -56,59 +58,42 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
   let unit = scrollUnit(stage)
   const position = () => Math.min(duration - 1, Math.max(0, window.scrollY / unit))
   const state = { scroll: position() }
+  if (frame.reduced || state.scroll > 0) launch.finish()
   let before = state.scroll
   let settleTimer: number | undefined
   const ease = gsap.quickTo(state, 'scroll', { duration: 0.36, ease: 'power2.out' })
 
   function compose(p: number) {
-    for (const el of layers) {
-      const name = el.dataset.layer as Layer
-      const amount = visibility(p, name)
-      setVisibility(el, amount)
-      if (!amount) continue
-      const rise = (1 - amount) * (frame.reduced ? 0 : 28)
-      el.style.transform = 'translateY(' + rise + 'px)'
-    }
+    const index = galleryIndex(p)
+    transitions(p, index, width, launch.state.copy, frame.reduced)
     const light = p >= 11.18 && p < 18.45
     stage.dataset.theme = light ? 'light' : 'dark'
-    const entry = smooth(p, 10.43, 11.48)
-    const exit = smooth(p, 17.65, 19.05)
-    const edge = frame.reduced ? 0 : 22 * Math.sin(entry * Math.PI)
-    paper.style.clipPath = `polygon(0 ${100 * (1 - entry) - edge}%,100% ${100 * (1 - entry) + edge}%,100% ${(1 - exit) * 100}%,0 ${(1 - exit) * 100}%)`
-    paper.style.visibility = entry === 0 || exit === 1 ? 'hidden' : 'visible'
-    setVisibility(header, 1 - smooth(p, 25.02, 25.75))
+    setVisibility(header, launch.state.header * (1 - smooth(p, 25.02, 25.75)))
     setVisibility(nav, smooth(p, 0.13, 0.32) * (1 - smooth(p, 25.02, 25.75)))
     const selected = chapters.reduce((k, c, i) => (p >= c.from ? i : k), 0)
     buttons.forEach((button, i) => {
       if (i === selected) button.setAttribute('aria-current', 'step')
       else button.removeAttribute('aria-current')
     })
-    const index = galleryIndex(p)
     if (Math.round(index) !== project) {
       project = Math.round(index)
       onProject(project)
     }
-    if (p > 3 && p < 10) {
-      const alpha = smooth(p, 3.14, 3.68) * (1 - smooth(p, 9.22, 9.68))
-      slides.forEach((slide, i) => {
-        const offset = i - index,
-          dist = Math.abs(offset)
-        const x = offset * (width < 700 ? 112 : 102)
-        slide.style.opacity = String(alpha * (1 - smooth(dist, 0.24, 1.45) * 0.75))
-        slide.style.visibility = dist > 1.45 ? 'hidden' : 'visible'
-        slide.style.transform = frame.reduced
-          ? 'none'
-          : `translateX(${x}%) translateZ(${-dist * width * 0.24}px) rotateY(${-34 * offset}deg)`
-        if (frame.reduced && Math.round(index) !== i) slide.style.visibility = 'hidden'
-        slide.inert = i !== Math.round(index) || alpha < 0.4
-      })
+    if (stage.dataset.renderer === 'fallback') {
+      stage.style.setProperty('--logo-alpha', String(1 - smooth(p, 0.105, 0.195)))
+      stage.style.setProperty('--rotation', frame.reduced ? '0rad' : -crystalTurn(p) + 'rad')
+      stage.style.setProperty('--marquee', String(serviceMarquee(p)))
+      stage.style.setProperty('--crystal', String(1 - smooth(p, 10.8, 11.35)))
     }
-    stage.style.setProperty('--logo-alpha', String(1 - smooth(p, 0.08, 0.24)))
-    stage.style.setProperty('--rotation', frame.reduced ? '0rad' : -p * 2.44 + 'rad')
   }
 
   function tick(time: number, delta: number) {
     if (document.hidden) return
+    if (!launch.state.complete) {
+      launch.advance(delta, prepared, width, height)
+      needsFrame = true
+    }
+    if (launch.state.complete && prepared) reveal()
     const p = state.scroll
     const changed = Math.abs(p - last) > 0.00001
     if (changed || needsFrame) {
@@ -119,8 +104,17 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
     needsFrame = false
     if (!scene || p >= 25.93 || (p > 11.49 && p < 17.65)) return
     if (!changed && !dirty && (frame.reduced || time - previous < 1 / 32)) return
+    if (
+      !launch.state.complete &&
+      launch.state.lens === 0 &&
+      launch.state.copy === 0 &&
+      previous > 0
+    )
+      return
     previous = time
     frame.progress = p
+    frame.zoom = launch.state.zoom
+    frame.lens = launch.state.lens
     frame.time = frame.reduced ? 0 : time - started
     const follow = 1 - Math.exp(-delta * 0.006)
     frame.x += (px - frame.x) * follow
@@ -135,6 +129,7 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
     } else ease(next)
   }
   function scroll() {
+    if (window.scrollY > 0) skipLaunch()
     syncScroll()
     window.clearTimeout(settleTimer)
     const p = position()
@@ -164,9 +159,18 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
   }
   function change() {
     frame.reduced = media.matches
+    if (frame.reduced) skipLaunch()
     frame.x = frame.y = 0
     reset()
     resize()
+  }
+  function skipLaunch() {
+    if (launch.state.complete) return
+    launch.finish()
+    needsFrame = true
+  }
+  function keydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' || event.key === 'Tab') skipLaunch()
   }
   function reveal() {
     if (!ready && !dead) {
@@ -178,23 +182,27 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
     scene?.dispose()
     scene = undefined
     if (!dead) {
+      prepared = true
       onFallback()
-      reveal()
+      needsFrame = true
     }
   }
   const observer = new ResizeObserver(resize)
   observer.observe(stage)
   window.addEventListener('scroll', scroll, { passive: true })
+  window.addEventListener('keydown', keydown)
   window.addEventListener('pointermove', move, { passive: true })
   document.addEventListener('pointerleave', reset)
   media.addEventListener('change', change)
   canvas.addEventListener('webglcontextlost', fallback)
   compose(state.scroll)
   gsap.ticker.add(tick)
-  const timeout = window.setTimeout(reveal, 2400)
+  const timeout = window.setTimeout(() => {
+    if (!prepared) fallback()
+  }, 6000)
   import('./scene/createScene')
     .then(({ createScene }) => {
-      if (dead) return
+      if (dead || prepared) return
       if (
         !canvas.getContext('webgl2', {
           antialias: true,
@@ -209,7 +217,7 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
       resize()
       started = gsap.ticker.time
       tick(started, 0)
-      reveal()
+      prepared = true
     })
     .catch(fallback)
   return () => {
@@ -220,6 +228,7 @@ export function mountMotion({ stage, onProject, onReady, onFallback }: Options) 
     gsap.ticker.remove(tick)
     ease.tween.kill()
     window.removeEventListener('scroll', scroll)
+    window.removeEventListener('keydown', keydown)
     window.removeEventListener('pointermove', move)
     document.removeEventListener('pointerleave', reset)
     media.removeEventListener('change', change)

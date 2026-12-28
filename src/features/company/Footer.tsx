@@ -31,7 +31,7 @@ function items(group: Record<string, string>) {
 }
 
 export function Footer() {
-  const target = useRef<HTMLDivElement>(null)
+  const target = useRef<SVGSVGElement>(null)
   const [reveal, setReveal] = useState(false)
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setReveal(entry.isIntersecting))
@@ -39,7 +39,7 @@ export function Footer() {
     return () => observer.disconnect()
   }, [])
   return (
-    <div ref={target} className={'closing' + (reveal ? ' visible' : '')}>
+    <div className={'closing' + (reveal ? ' visible' : '')}>
       <section className="closing-offer">
         <div>
           <h2>
@@ -58,7 +58,25 @@ export function Footer() {
           </p>
           <small>Centurion, Gauteng · We reply within 24 hours</small>
         </div>
-        <img alt="Xero" src="/wordmark.svg" width="1024" height="225" />
+        <svg
+          ref={target}
+          className="closing-mark"
+          viewBox="0 0 1024 225"
+          fill="currentColor"
+          fillRule="evenodd"
+          role="img"
+          aria-label="Xero"
+        >
+          <g className="closing-guides" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M0 -660V885M137 -660V885M272 -660V885M409 -660V885M545 -660V885M681 -660V885M818 -660V885M955 -660V885" />
+            <path d="M-510 -68H1150M-510 0H1150M-510 112H1150M-510 181H1150M-510 225H1150M-510 294H1150" />
+            <circle cx="128" cy="112" r="450" strokeDasharray="18 16" />
+          </g>
+          <use href="/wordmark.svg#x" />
+          {['e', 'r', 'o'].map((letter) => (
+            <use className="closing-letter" key={letter} href={'/wordmark.svg#' + letter} />
+          ))}
+        </svg>
       </section>
       <footer>
         <nav aria-label="Footer">
