@@ -1,0 +1,9 @@
+.inspection
+docs
+test-results
+playwright-report
+coverage
+node_modules
+dist
+.env*
+

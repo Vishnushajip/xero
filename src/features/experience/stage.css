@@ -1,0 +1,308 @@
+.journey {
+  position: relative;
+  background: #020304;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  --gutter: 5vw;
+  --header: clamp(90px, 13.33svh, 130px);
+  --nav-color: var(--text);
+  --nav-accent: var(--cyan);
+}
+.stage[data-theme='light'] {
+  --nav-color: #12171b;
+  --nav-accent: var(--orange);
+}
+.stage canvas,
+.fallback,
+.panel,
+.paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.panel {
+  visibility: hidden;
+}
+.stage canvas {
+  pointer-events: none;
+}
+.topbar,
+.mobile-bar {
+  height: var(--header);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 3.5vw;
+  z-index: 8;
+  color: var(--nav-color);
+  transition: color 0.25s;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font: 800 17px/1 var(--display);
+  letter-spacing: 0.075em;
+}
+.brand span {
+  font-size: 16px;
+  letter-spacing: 0.065em;
+}
+.desktop-links {
+  display: flex;
+  gap: clamp(18px, 2vw, 40px);
+  letter-spacing: 0.14em;
+}
+.desktop-links a {
+  opacity: 0.72;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+.desktop-links a:hover,
+.drawer a:hover {
+  opacity: 1;
+  color: var(--nav-accent);
+}
+.chat {
+  font-size: 11px;
+  padding: 12px 21px;
+  letter-spacing: 0.08em;
+}
+.chapters {
+  position: absolute;
+  bottom: 3.5%;
+  left: 4%;
+  display: flex;
+  gap: 2vw;
+  z-index: 7;
+  color: var(--nav-color);
+}
+.chapters button {
+  position: relative;
+  min-width: 56px;
+  text-align: left;
+  opacity: 0.6;
+  font-size: 9px;
+  letter-spacing: 0.17em;
+  padding: 8px 0 7px;
+  border-top: 2px solid currentColor;
+  transition: opacity 0.22s;
+}
+.chapters button::after {
+  content: '';
+  position: absolute;
+  height: 1px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to right, currentColor 47%, transparent 47% 53%, currentColor 53%);
+  opacity: 0.46;
+}
+.chapters button:hover,
+.chapters button[aria-current] {
+  opacity: 1;
+  border-color: var(--nav-accent);
+}
+.burger {
+  display: none;
+}
+#mobile-menu {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  margin: 0;
+  max-width: 100%;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  background: transparent;
+  color: #f7fafc;
+  padding: 0;
+}
+#mobile-menu::backdrop {
+  background: #0007;
+}
+#mobile-menu[open] {
+  display: flex;
+  justify-content: flex-end;
+}
+html:has(#mobile-menu[open]) {
+  overflow: hidden;
+}
+.mobile-bar {
+  height: 90px;
+  color: white;
+  pointer-events: none;
+}
+.mobile-bar > * {
+  pointer-events: auto;
+}
+.drawer {
+  background: #010205a6;
+  border-left: 1px solid #ffffff0f;
+  backdrop-filter: blur(12px);
+  padding: 100px 20px 46px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  width: min(86%, 450px);
+  overflow: auto;
+  animation: slide-in 0.34s ease;
+}
+.drawer nav {
+  margin: auto 0;
+  display: grid;
+}
+.drawer nav a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font: 700 20px/1.1 var(--display);
+  letter-spacing: -0.025em;
+  color: #aeb1b5;
+  padding: 10px 0;
+}
+.drawer nav a:before {
+  content: '';
+  width: 10px;
+  height: 1px;
+  background: #fff6;
+}
+.drawer > div {
+  font: 14px var(--mono);
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  color: #ababab;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.fallback {
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  background:
+    repeating-linear-gradient(0deg, #ffffff0e 0 1px, transparent 1px 25px),
+    repeating-linear-gradient(90deg, #ffffff0f 0 1px, transparent 1px 25px),
+    radial-gradient(ellipse at center, #10313b, #020305 65%);
+}
+.flat-crystal {
+  width: min(92vw, 77svh);
+  aspect-ratio: 1.15;
+  clip-path: polygon(
+    0 0,
+    35% 0,
+    50% 15%,
+    65% 0,
+    100% 0,
+    100% 35%,
+    85% 50%,
+    100% 65%,
+    100% 100%,
+    65% 100%,
+    50% 85%,
+    35% 100%,
+    0 100%,
+    0 65%,
+    15% 50%,
+    0 35%
+  );
+  background:
+    linear-gradient(
+      130deg,
+      #218c9b88,
+      #08ddff12 19%,
+      #5fc7d6a3 38%,
+      #000a 60%,
+      #2226 62%,
+      #dbe0f069 75%,
+      #0004
+    ),
+    repeating-radial-gradient(ellipse at 40% 75%, #cdf3ff33, #3489ba22 4%, #02040655 6%);
+  transform: translateY(3%) rotateY(var(--rotation));
+}
+.fallback img {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  width: min(67vw, 106svh);
+  opacity: var(--logo-alpha);
+  filter: drop-shadow(0 0 7px #fff5);
+}
+@media (max-width: 900px) {
+  .stage {
+    --gutter: 6vw;
+    --header: 90px;
+  }
+  .topbar,
+  .mobile-bar {
+    padding: 0 16px;
+  }
+  .burger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    position: relative;
+    margin-right: -7px;
+  }
+  .burger::before,
+  .burger::after {
+    content: '';
+    position: absolute;
+    right: 7px;
+    top: 18px;
+    background: currentColor;
+    width: 22px;
+    height: 1.5px;
+  }
+  .burger::after {
+    width: 14px;
+    top: 25px;
+  }
+  .burger.close::before,
+  .burger.close::after {
+    top: 22px;
+    width: 22px;
+    right: 11px;
+    transform: rotate(45deg);
+  }
+  .burger.close::after {
+    transform: rotate(-45deg);
+  }
+  .desktop-links,
+  .topbar .chat,
+  .chapters {
+    display: none;
+  }
+}
+@media (max-height: 675px) {
+  .stage,
+  .mobile-bar {
+    --header: 64px;
+  }
+  .mobile-bar {
+    height: 64px;
+    background: #05070aec;
+  }
+  .drawer {
+    padding-top: 68px;
+  }
+}

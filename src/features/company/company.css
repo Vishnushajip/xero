@@ -1,0 +1,222 @@
+.company {
+  background: #06080c;
+  padding: 14svh 0 10svh;
+}
+.company section {
+  max-width: 1080px;
+  width: 88%;
+  margin: 0 auto;
+  color: #cdd4df;
+  line-height: 1.75;
+}
+.company section + section {
+  margin-top: clamp(78px, 12svh, 160px);
+}
+.company h2 {
+  font-size: clamp(36px, 3.4vw, 54px);
+  max-width: 640px;
+  margin-top: 14px;
+  line-height: 1.07;
+  color: var(--text);
+}
+.company .kicker,
+.number {
+  color: #ff8047;
+  letter-spacing: 0.21em;
+}
+.summary {
+  max-width: 670px;
+  margin-top: 22px;
+}
+.stats {
+  padding: 30px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  border-block: 1px solid #fff3;
+  margin-top: 42px;
+}
+.stats dt {
+  font: 680 38px/1.1 var(--display);
+  color: var(--text);
+}
+.stats dd {
+  font-size: 13px;
+  color: #98a4b3;
+  line-height: 1.55;
+  margin-top: 8px;
+}
+.badges,
+.actions {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.badges li,
+.team figcaption,
+.cards small {
+  font: 11px/1.55 var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.badges li {
+  border: 1px solid #ffffff4a;
+  padding: 5px 15px;
+  border-radius: 18px;
+  color: #bec8d2;
+}
+.team {
+  display: grid;
+  grid-template-columns: minmax(230px, 320px) 1fr;
+  gap: 48px;
+  margin-top: 70px;
+  font-size: 15px;
+  line-height: 1.9;
+}
+.team img {
+  width: 100%;
+  height: auto;
+}
+.team figcaption,
+.cards small {
+  margin-top: 15px;
+  color: #929ba6;
+  display: block;
+}
+.team p + p,
+.team aside {
+  margin-top: 20px;
+}
+.team aside {
+  margin-bottom: 22px;
+  padding: 25px;
+  border: 1px solid #f9743145;
+  background: #ff72250e;
+}
+.team a:not(.action) {
+  color: var(--cyan);
+  text-decoration: underline;
+}
+.actions .action {
+  padding-block: 17px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 44px;
+}
+.cards.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+.cards > * {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ffffff30;
+  padding: 27px;
+  transition:
+    border-color 0.24s,
+    background 0.24s;
+}
+.cards img {
+  margin: -27px -27px 15px;
+  max-width: none;
+  width: calc(100% + 54px);
+  height: auto;
+}
+.cards a:hover {
+  border-color: #2ce4f88c;
+  background: #2ce4f808;
+}
+.number {
+  font: 14px var(--mono);
+  margin-bottom: 16px;
+}
+.cards h3 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  color: var(--text);
+  font-weight: 620;
+}
+.cards p {
+  margin: 12px 0;
+  line-height: 1.67;
+}
+.cards a small:last-child {
+  color: #83e7fb;
+  text-transform: none;
+  margin-top: auto;
+}
+.cards small:first-of-type:not(:last-child) {
+  margin-bottom: 10px;
+}
+.cards + .actions {
+  margin-top: 34px;
+}
+@media (max-width: 900px) {
+  .cards,
+  .cards.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .team {
+    grid-template-columns: 1fr 1.7fr;
+    gap: 28px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  .company {
+    padding-top: 10svh;
+  }
+  .company h2 {
+    font-size: 26px;
+    margin-top: 16px;
+  }
+  .company section + section {
+    margin-top: 9svh;
+  }
+  .stats dt {
+    font-size: 26px;
+  }
+  .stats dd,
+  .badges li,
+  .team figcaption,
+  .cards small {
+    font-size: 13px;
+  }
+  .stats {
+    margin-top: 11svh;
+    gap: 28px 16px;
+  }
+  .badges {
+    gap: 9px;
+  }
+  .team,
+  .cards,
+  .cards.four {
+    grid-template-columns: 1fr;
+  }
+  .team figure {
+    width: 93%;
+    justify-self: center;
+  }
+  .team {
+    font-size: 16px;
+  }
+  .actions .action {
+    font-size: 13px;
+    padding: 14px 21px;
+  }
+  .cards h3 {
+    font-size: 18px;
+  }
+  .cards.four > * {
+    min-height: 105px;
+    justify-content: center;
+  }
+}
